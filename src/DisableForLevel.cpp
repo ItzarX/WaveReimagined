@@ -1,3 +1,6 @@
+/*
+Temporarily disabled because Options API is not updated for Geometry Dash 2.209.
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <ninxout.options_api/include/API.hpp>
@@ -27,3 +30,4 @@ class $modify(WRDisablePlayLayer, PlayLayer) {
         return true;
     }
 };
+*/

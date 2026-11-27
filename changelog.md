@@ -1,7 +1,9 @@
 # Changelog
 
-## v1.2.0
-- 2.209
+## v1.2.1
+- 2.209 support
+- Fixed an issue where the wave trail pulsed to music on the menu screen but not during gameplay.
+- Temporarily disabled the per-level toggle because Options API is not yet updated for Geometry Dash 2.209.
 
 ## v1.1.3
 - iOS support
