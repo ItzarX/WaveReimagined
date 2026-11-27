@@ -120,7 +120,14 @@ class $modify(LightsaberStreak, HardStreak) {
 
         float meter = 0.f;
         if (auto* fae = FMODAudioEngine::sharedEngine()) {
-            meter = fae->getMeteringValue();
+            FMOD_DSP_METERING_INFO info = {};
+            if (fae->m_mainDSP
+                && fae->m_mainDSP->getMeteringInfo(nullptr, &info) == FMOD_OK
+                && info.numchannels > 0) {
+                meter = info.numchannels == 2
+                    ? (info.peaklevel[0] + info.peaklevel[1]) / 2.f
+                    : info.peaklevel[0];
+            }
         }
 
         float& env = fields->meterEnv;

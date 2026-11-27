@@ -13,7 +13,7 @@ Everything is tunable in the mod's settings:
 - **Music-reactive glow** that flares with the music on top of its normal strength.
 - A **fix wave drift** physics toggle (off by default; not for legitimate top-play
   submissions) and a master on/off switch.
-- **Draw fix** for the wave trail so everything is perfectly clean and symmetrical 
+- **Draw fix** for the wave trail so everything is perfectly clean and symmetrical.
 
 If you want your wave trail to not be stupid when it slides off of D blocks, download [Wave Trail Drag Fix](https://geode-sdk.org/mods/nytelyte.wave_trail_drag_fix)
 
