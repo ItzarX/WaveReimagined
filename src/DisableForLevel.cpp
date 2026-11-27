@@ -20,8 +20,9 @@ $on_mod(Loaded) {
 }
 
 class $modify(WRDisablePlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
+
         wr::currentLevelDisabled() = wr::isDisabledForLevel(level);
         return true;
     }

@@ -98,6 +98,7 @@ class $modify(LightsaberStreak, HardStreak) {
     struct Fields {
         GlowNode* glow = nullptr;
         float musicAmp = 0.f;
+        float meterEnv = 0.f;
         std::vector<CCPoint> uniq;
         std::unordered_map<int64_t, std::vector<int>> weldGrid;
         std::unordered_map<int64_t, EdgeInfo> edges;
@@ -119,9 +120,39 @@ class $modify(LightsaberStreak, HardStreak) {
 
         float meter = 0.f;
         if (auto* fae = FMODAudioEngine::sharedEngine()) {
-            meter = fae->getMeteringValue();
+            FMOD::ChannelGroup* master = nullptr;
+            FMOD::DSP* head = nullptr;
+            if (fae->m_system && fae->m_system->getMasterChannelGroup(&master) == FMOD_OK && master
+                && master->getDSP(FMOD_CHANNELCONTROL_DSP_HEAD, &head) == FMOD_OK && head) {
+                static FMOD::DSP* s_metered = nullptr;
+                if (s_metered != head) {
+                    head->setMeteringEnabled(false, true);
+                    s_metered = head;
+                }
+                FMOD_DSP_METERING_INFO info = {};
+                if (head->getMeteringInfo(nullptr, &info) == FMOD_OK && info.numchannels > 0) {
+                    float rms = 0.f, peak = 0.f;
+                    for (int i = 0; i < info.numchannels; ++i) {
+                        rms += info.rmslevel[i];
+                        peak = std::max(peak, info.peaklevel[i]);
+                    }
+                    rms /= info.numchannels;
+                    (void)peak;
+                    meter = rms;
+                }
+            }
         }
-        float level = std::clamp((meter - 0.2f) / 0.6f, 0.f, 1.f);
+
+        float& env = fields->meterEnv;
+        if (meter > env) {
+            env = meter;
+        } else {
+            env += (meter - env) * 0.05f;
+        }
+        float ref = std::max(env, 0.0015f);
+        float norm = std::clamp(meter / ref, 0.f, 1.f);
+        float knee = std::clamp(getSetting<float, "pulse-knee">(), 0.f, 0.99f);
+        float level = std::clamp((norm - knee) / (1.f - knee), 0.f, 1.f);
         fields->musicAmp = level;
 
         float baseMult = getSetting<float, "base-size">();
