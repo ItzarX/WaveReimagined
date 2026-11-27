@@ -76,27 +76,17 @@ jobs:
         id: version
         run: echo "version=$(jq -r .version mod.json)" >> "$GITHUB_OUTPUT"
 
-      - name: Check if tag already exists
-        id: tagcheck
-        run: |
-          if git rev-parse "${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Download artifacts
-        if: steps.tagcheck.outputs.exists == 'false'
         uses: actions/download-artifact@v4
         with:
           path: artifacts
 
-      - name: Create Release
-        if: steps.tagcheck.outputs.exists == 'false'
+      - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.version }}
           files: artifacts/**/*.geode
+          overwrite_files: true
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
