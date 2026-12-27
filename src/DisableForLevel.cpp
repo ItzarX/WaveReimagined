@@ -1,9 +1,6 @@
-/*
-Temporarily disabled because Options API is not updated for Geometry Dash 2.209.
-
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <ninxout.options_api/include/API.hpp>
+#include <ninxout.options_api/API.hpp>
 
 #include "levelState.hpp"
 
@@ -26,8 +23,8 @@ class $modify(WRDisablePlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
-        wr::currentLevelDisabled() = wr::isDisabledForLevel(level);
+        wr::currentLevelDisabled() = Loader::get()->isModLoaded("ninxout.options_api")
+            && wr::isDisabledForLevel(level);
         return true;
     }
 };
-*/

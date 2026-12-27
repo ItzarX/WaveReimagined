@@ -23,6 +23,7 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr float kWeldTol = 0.1f;
+constexpr float kMiniTrailBoost = 1.25f;
 
 struct EdgeInfo {
     int count = 0;
@@ -145,6 +146,9 @@ class $modify(LightsaberStreak, HardStreak) {
         float baseMult = getSetting<float, "base-size">();
         float pulseMult = getSetting<float, "pulse-multiplier">();
         float base = m_waveSize * baseMult;
+        if (getSetting<bool, "enabled">() && !wr::currentLevelDisabled()) {
+            base *= this->miniBoost();
+        }
         m_pulseSize = base * (1.f + pulseMult * level);
 
         HardStreak::updateStroke(dt);
@@ -172,6 +176,10 @@ class $modify(LightsaberStreak, HardStreak) {
             }
         }
         return 1.f;
+    }
+
+    float miniBoost() {
+        return this->waveScale() < 1.f ? kMiniTrailBoost : 1.f;
     }
 
     void ensureGlow() {
@@ -244,7 +252,9 @@ class $modify(LightsaberStreak, HardStreak) {
         float strength = getSetting<float, "glow-strength">();
         bool additive = getSetting<bool, "glow-additive">();
 
-        glowSize *= this->waveScale();
+        bool solid = getSetting<bool, "glow-solid">();
+
+        glowSize *= this->waveScale() * this->miniBoost();
 
         float musicGlow = getSetting<float, "music-glow">();
         if (musicGlow > 0.f) {
@@ -252,6 +262,9 @@ class $modify(LightsaberStreak, HardStreak) {
             glowSize *= 1.f + musicGlow * m;
             strength = std::clamp(strength + musicGlow * m, 0.f, 1.f);
         }
+
+        // Opaque, so overlapping glow triangles can't show up as darker seams.
+        if (solid) strength = 1.f;
 
         if (glowSize <= 0.f || strength <= 0.f) {
             glow->m_nBufferCount = 0;
@@ -272,6 +285,7 @@ class $modify(LightsaberStreak, HardStreak) {
             innerColor = {trailColor.r, trailColor.g, trailColor.b, innerAlpha};
             outerColor = {trailColor.r, trailColor.g, trailColor.b, 0};
         }
+        if (solid) outerColor = innerColor;
 
         auto& uniq = fields->uniq;
         auto& weldGrid = fields->weldGrid;
@@ -412,6 +426,15 @@ class $modify(LightsaberStreak, HardStreak) {
             if (!jn.valid || !jn.convex) continue;
             VAcc const& v = vmap[k];
             CCPoint n1 = v.n[0], n2 = v.n[1];
+            if (solid) {
+                verts.push_back(makeVertex(v.pos, innerColor));
+                verts.push_back(makeVertex(v.pos + n1 * glowSize, outerColor));
+                verts.push_back(makeVertex(jn.miter, outerColor));
+                verts.push_back(makeVertex(v.pos, innerColor));
+                verts.push_back(makeVertex(jn.miter, outerColor));
+                verts.push_back(makeVertex(v.pos + n2 * glowSize, outerColor));
+                continue;
+            }
             float a1 = std::atan2(n1.y, n1.x);
             float a2 = std::atan2(n2.y, n2.x);
             float d = a2 - a1;

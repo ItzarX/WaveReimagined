@@ -15,8 +15,6 @@ Everything is tunable in the mod's settings:
   submissions) and a master on/off switch.
 - **Draw fix** for the wave trail so everything is perfectly clean and symmetrical.
 
-If you want your wave trail to not be stupid when it slides off of D blocks, download [Wave Trail Drag Fix](https://geode-sdk.org/mods/nytelyte.wave_trail_drag_fix)
-
 ---
 
 Made by **Itzar**.

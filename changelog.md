@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.3
+- Re-added the per-level toggle with Options API, and it's now an optional dependency
+- Added a "solid glow" option
+- Mini wave trail adjustments
+
 ## v1.2.2
 - 2.209 support
 - Fixed an issue where the wave trail pulsed to music on the menu screen but not during gameplay.

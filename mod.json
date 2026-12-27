@@ -1,5 +1,5 @@
 {
-    "geode": "6.0.0",
+    "geode": "6.2.0",
     "gd": {
         "win": "2.2091",
         "mac": "2.2091",
@@ -12,7 +12,11 @@
     "developer": "Itzar",
     "description": "A reimagining of the wave gamemode.",
     "dependencies": {
-        "geode.node-ids": ">=1.19.0"
+        "geode.node-ids": ">=1.19.0",
+        "ninxout.options_api": {
+            "version": ">=1.1.4",
+            "required": false
+        }
     },
     "links": {
         "source": "https://github.com/SpectrazonSchool/wave-reimagined"
@@ -40,7 +44,7 @@
             "type": "float",
             "name": "Blade thickness",
             "description": "Scales the resting width of the wave trail. <cy>1</c> is the normal width, lower is thinner, higher is thicker.",
-            "default": 0.8,
+            "default": 0.5,
             "min": 0.25,
             "max": 2.0,
             "control": {
@@ -53,7 +57,7 @@
             "type": "float",
             "name": "Music pulse",
             "description": "How strongly the wave trail pulses (gets thicker) on the beat of the music. <cy>0</c> keeps the blade a constant width, <cy>1</c> is the normal amount, <cy>2</c> is double.",
-            "default": 1.2,
+            "default": 1.4,
             "min": 0.0,
             "max": 2.0,
             "control": {
@@ -83,9 +87,9 @@
             "type": "float",
             "name": "Glow size",
             "description": "How far the coloured glow reaches out from the trail, in units. <cy>0</c> hides the glow entirely.",
-            "default": 5.0,
+            "default": 2.0,
             "min": 0.0,
-            "max": 20.0,
+            "max": 5.0,
             "control": {
                 "arrows": true,
                 "slider": true,
@@ -96,7 +100,7 @@
             "type": "float",
             "name": "Glow strength",
             "description": "Brightness of the glow right at the edge of the trail, where it's most intense before fading to transparent.",
-            "default": 0.5,
+            "default": 0.4,
             "min": 0.0,
             "max": 1.0,
             "control": {
@@ -104,6 +108,12 @@
                 "slider": true,
                 "input": true
             }
+        },
+        "glow-solid": {
+            "type": "bool",
+            "name": "Solid glow",
+            "description": "Makes the glow a <cy>solid outline</c> with a clean edge and sharp corners instead of fading out. The outline is always fully opaque, so <cy>Glow strength</c> has no effect while this is on.",
+            "default": false
         },
         "glow-additive": {
             "type": "bool",
@@ -115,7 +125,7 @@
             "type": "float",
             "name": "Music-reactive glow",
             "description": "Makes the glow flare brighter with the music on top of its normal strength. louder = more intense. <cy>0</c> is off, higher values flare harder with the beat.",
-            "default": 1.2,
+            "default": 2,
             "min": 0.0,
             "max": 2.0,
             "control": {
@@ -131,7 +141,7 @@
         "fix-wave-angle": {
             "type": "bool",
             "name": "Fix wave drift",
-            "description": "Forces the wave to move at an exact 45 degree angle, fixing the vanilla bug where it drifts between ~44.9 and ~45.1. <cr>This changes the game's physics</c>, so it is OFF by default and should NOT be used for legitimate top-play submissions like pointercrate.",
+            "description": "Forces the wave to move at an exact 45 degree angle, fixing the vanilla bug where it drifts between ~44.9 and ~45.1. <cr>This changes the game's physics</c>, so it is OFF by default and should NOT be used for legitimate top-play submissions like pointercrate. This setting doesn't really work that well, and there's probably better mods that fix this issue, so you should probably just use those instead.",
             "default": false
         }
     }
